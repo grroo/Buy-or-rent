@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buy vs Rent — Paris Calculator</title>
+  <style>
+    :root{
+      --bg:#0e0f12;
+      --panel:#16181d;
+      --panel-2:#1d2026;
+      --text:#e9eef5;
+      --muted:#9aa3af;
+      --accent:#4f8cff;
+      --danger:#ff6473;
+      --ok:#22c55e;
+      --warning:#f59e0b;
+      --border:#2a2f38;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Apple Color Emoji, Segoe UI Emoji;
+      color:var(--text);
+      background: linear-gradient(180deg, #0b0c0f 0%, #0f1116 100%);
+    }
+    header{
+      padding:24px 16px;
+      border-bottom:1px solid var(--border);
+      background:rgba(14,15,18,0.8);
+      position:sticky; top:0; backdrop-filter:saturate(150%) blur(8px);
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:0 16px}
+    h1{font-size:24px; margin:0 0 4px 0}
+    .sub{color:var(--muted); font-size:14px}
+    main{padding:24px 0 64px}
+    .grid{
+      display:grid; gap:16px;
+      grid-template-columns: 1fr;
+    }
+    @media(min-width:980px){
+      .grid{grid-template-columns: 1.2fr 0.8fr}
+    }
+    .panel{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .panel h2{
+      font-size:16px; margin:0 0 12px 0; letter-spacing:.2px
+    }
+    fieldset{
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:12px;
+      margin:0 0 12px 0;
+    }
+    legend{
+      padding:0 6px; color:var(--muted); font-size:12px
+    }
+    label{display:block; font-size:13px; color:var(--muted); margin:8px 0 6px}
+    input{
+      width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+      background:var(--panel-2); color:var(--text); font-size:14px;
+    }
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .kpis{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px}
+    .kpi{
+      padding:12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    }
+    .kpi small{color:var(--muted); display:block; font-size:12px}
+    .kpi strong{font-size:20px; display:block; margin-top:4px}
+    .pill{
+      display:inline-block; font-size:12px; padding:4px 8px; border-radius:999px;
+      border:1px solid var(--border); background:var(--panel-2); color:var(--muted);
+    }
+    .result{
+      padding:14px; border-radius:12px; border:1px solid var(--border);
+      background:linear-gradient(180deg, #0f141d, #0f151b);
+      display:flex; align-items:center; gap:12px;
+    }
+    .badge{font-size:12px; padding:4px 8px; border-radius:999px; color:white}
+    .ok{background:var(--ok)} .warn{background:var(--warning)} .bad{background:var(--danger)}
+    .cta{
+      display:inline-block; padding:10px 14px; border-radius:10px; border:1px solid var(--border);
+      background:var(--accent); color:white; text-decoration:none; font-weight:600;
+      box-shadow: 0 8px 20px rgba(79,140,255,0.3);
+    }
+    .foot{color:var(--muted); font-size:12px; margin-top:12px}
+    .two-col{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .note{font-size:12px; color:var(--muted)}
+    .code{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size:12px; color:#cbd5e1}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Buy vs Rent calculator — Paris</h1>
+      <div class="sub">Compares 10 year NPV for a 3 bed near avenue de Wagram. No cookies. No tracking. All client side.</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap grid">
+      <section class="panel">
+        <h2>Inputs</h2>
+
+        <fieldset>
+          <legend>Property</legend>
+          <div class="row">
+            <div>
+              <label>Property price (€)</label>
+              <input id="price" type="number" value="1300000" min="100000" step="10000">
+            </div>
+            <div>
+              <label>Deposit percent</label>
+              <input id="depositPct" type="number" value="35" min="0" max="100" step="1">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Mortgage rate percent</label>
+              <input id="mortRate" type="number" value="4" min="0" step="0.1">
+            </div>
+            <div>
+              <label>Mortgage years</label>
+              <input id="mortYears" type="number" value="20" min="1" step="1">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Entry cost percent</label>
+              <input id="entryPct" type="number" value="7" min="0" step="0.1">
+            </div>
+            <div>
+              <label>Exit cost percent</label>
+              <input id="exitPct" type="number" value="2" min="0" step="0.1">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Maintenance percent of price per year</label>
+              <input id="maintPct" type="number" value="1" min="0" step="0.1">
+            </div>
+            <div>
+              <label>Property tax per year (€)</label>
+              <input id="propTax" type="number" value="2500" min="0" step="100">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Annual price appreciation percent</label>
+              <input id="appPct" type="number" value="2" min="-5" step="0.1">
+            </div>
+            <div>
+              <label>Horizon years</label>
+              <input id="horizon" type="number" value="10" min="1" step="1">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Rent alternative</legend>
+          <div class="row">
+            <div>
+              <label>Monthly rent (€)</label>
+              <input id="rentMonthly" type="number" value="5000" min="0" step="50">
+            </div>
+            <div>
+              <label>Annual rent growth percent</label>
+              <input id="rentGrowthPct" type="number" value="1" min="0" step="0.1">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Investment return percent</label>
+              <input id="invRetPct" type="number" value="4" min="0" step="0.1">
+            </div>
+            <div>
+              <label class="pill">Deposit invested when renting</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <button class="cta" id="run">Run</button>
+        <div class="foot">This is a finance model, not tax or legal advice. Adjust inputs to your reality.</div>
+      </section>
+
+      <section class="panel">
+        <h2>Results</h2>
+        <div class="kpis">
+          <div class="kpi">
+            <small>Buy NPV over horizon</small>
+            <strong id="buyNPV">–</strong>
+          </div>
+          <div class="kpi">
+            <small>Rent NPV over horizon</small>
+            <strong id="rentNPV">–</strong>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <small>Monthly mortgage payment</small>
+            <strong id="mortPMT">–</strong>
+          </div>
+          <div class="kpi">
+            <small>Initial deposit</small>
+            <strong id="deposit">–</strong>
+          </div>
+        </div>
+
+        <div class="result" id="recBox" style="margin-top:12px">
+          <span class="badge" id="recBadge">–</span>
+          <div id="recText">Run the model</div>
+        </div>
+
+        <div class="note" style="margin-top:10px">
+          NPV uses the investment return as discount rate. Buy cashflows include mortgage, maintenance, property tax, entry cost at t0 and exit cost at sale, net of mortgage balance. Rent cashflows include rent. Renting assumes your deposit stays invested.
+        </div>
+
+        <div class="kpi" style="margin-top:12px">
+          <small>Break-even appreciation for buying</small>
+          <strong id="breakeven">–</strong>
+          <div class="note">Annual nominal price growth that makes Buy NPV equal Rent NPV.</div>
+        </div>
+
+        <div class="kpi" style="margin-top:12px">
+          <small>Assumptions snapshot</small>
+          <div class="code" id="assump">–</div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+<script>
+function fmtEUR(x){
+  return x.toLocaleString(undefined,{style:"currency",currency:"EUR",maximumFractionDigits:0});
+}
+function fmtPct(x){return (x).toFixed(2)+"%"}
+
+function pmt(rate, nper, pv){
+  if(rate===0) return -(pv/nper);
+  const r = rate;
+  return -(pv * r * Math.pow(1+r, nper)) / (Math.pow(1+r, nper)-1);
+}
+
+// Compute NPV given rate and array of yearly cashflows occurring at year end
+function npv(rate, cfs){
+  let pv = 0;
+  for(let t=1; t<=cfs.length; t++){
+    pv += cfs[t-1] / Math.pow(1+rate, t);
+  }
+  return pv;
+}
+
+function runModel(){
+  const price = +document.getElementById("price").value;
+  const depositPct = +document.getElementById("depositPct").value/100;
+  const mortRate = +document.getElementById("mortRate").value/100;
+  const mortYears = +document.getElementById("mortYears").value;
+  const entryPct = +document.getElementById("entryPct").value/100;
+  const exitPct = +document.getElementById("exitPct").value/100;
+  const maintPct = +document.getElementById("maintPct").value/100;
+  const propTax = +document.getElementById("propTax").value;
+  const appPct = +document.getElementById("appPct").value/100;
+  const horizon = +document.getElementById("horizon").value;
+  const rentMonthly = +document.getElementById("rentMonthly").value;
+  const rentGrowthPct = +document.getElementById("rentGrowthPct").value/100;
+  const invRetPct = +document.getElementById("invRetPct").value/100;
+
+  const deposit = price*depositPct;
+  const loan = price - deposit;
+  const nper = mortYears*12;
+  const monthly = -pmt(mortRate/12, nper, loan);
+  const annualPayment = monthly*12;
+  const entryCost = entryPct*price;
+
+  // Buy cashflows by year
+  let cfsBuy = [];
+  let mortgageBal = loan;
+  let currentPrice = price;
+  for(let y=1; y<=horizon; y++){
+    const interest = mortgageBal * mortRate;
+    const principal = annualPayment - interest;
+    mortgageBal -= principal;
+    const maintenance = currentPrice * maintPct;
+    const totalAnnualCost = annualPayment + propTax + maintenance;
+    cfsBuy.push(-totalAnnualCost);
+    currentPrice *= (1+appPct);
+  }
+  const salePrice = currentPrice * (1-exitPct);
+  const netSale = salePrice - mortgageBal;
+  cfsBuy[cfsBuy.length-1] += netSale;
+  const buyNPV = npv(invRetPct, cfsBuy) - entryCost;
+
+  // Rent cashflows and invested deposit
+  let cfsRent = [];
+  let annualRent = rentMonthly*12;
+  for(let y=1; y<=horizon; y++){
+    cfsRent.push(-annualRent);
+    annualRent *= (1+rentGrowthPct);
+  }
+  // Terminal invested value discounted at invRet equals the deposit today
+  const rentNPV = npv(invRetPct, cfsRent) + deposit;
+
+  // Recommendation
+  const recBox = document.getElementById("recBox");
+  const recBadge = document.getElementById("recBadge");
+  const recText = document.getElementById("recText");
+
+  let verdict = "";
+  let cls = "warn";
+  const diff = buyNPV - rentNPV;
+  if(diff > 1000){ verdict = "Buying dominates on these assumptions"; cls="ok"; }
+  else if(diff < -1000){ verdict = "Renting dominates on these assumptions"; cls="bad"; }
+  else { verdict = "Financial tie within noise range"; cls="warn"; }
+
+  recBadge.className = "badge " + cls;
+  recBadge.textContent = cls==="ok"?"Buy":(cls==="bad"?"Rent":"Tie");
+  recText.textContent = verdict + " by " + fmtEUR(Math.abs(diff)) + " in NPV terms.";
+
+  document.getElementById("buyNPV").textContent = fmtEUR(buyNPV);
+  document.getElementById("rentNPV").textContent = fmtEUR(rentNPV);
+  document.getElementById("mortPMT").textContent = fmtEUR(monthly);
+  document.getElementById("deposit").textContent = fmtEUR(deposit);
+
+  // Show assumptions snapshot
+  const snap = {
+    price, depositPct:(depositPct*100), mortRate:(mortRate*100), mortYears,
+    entryPct:(entryPct*100), exitPct:(exitPct*100), maintPct:(maintPct*100),
+    propTax, appPct:(appPct*100), horizon, rentMonthly, rentGrowthPct:(rentGrowthPct*100),
+    invRetPct:(invRetPct*100)
+  };
+  document.getElementById("assump").textContent = JSON.stringify(snap, null, 2);
+
+  // Breakeven appreciation via bisection on appPct
+  function npvDiffForApp(app){
+    let mb = loan;
+    let cp = price;
+    let cfs = [];
+    for(let y=1;y<=horizon;y++){
+      const interest = mb * mortRate;
+      const principal = annualPayment - interest;
+      mb -= principal;
+      const maintenance = cp * maintPct;
+      const totalAnnualCost = annualPayment + propTax + maintenance;
+      cfs.push(-totalAnnualCost);
+      cp *= (1+app);
+    }
+    const sp = cp*(1-exitPct);
+    const ns = sp - mb;
+    cfs[cfs.length-1] += ns;
+    const buy = npv(invRetPct, cfs) - entryCost;
+    return buy - rentNPV;
+  }
+  let lo = -0.05, hi = 0.08;
+  for(let i=0;i<60;i++){
+    const mid = (lo+hi)/2;
+    const val = npvDiffForApp(mid);
+    if(Math.abs(val) < 50) { lo = hi = mid; break; }
+    if(val>0) hi = mid; else lo = mid;
+  }
+  const breakeven = (lo+hi)/2*100;
+  document.getElementById("breakeven").textContent = breakeven.toFixed(2) + "%";
+}
+
+document.getElementById("run").addEventListener("click", runModel);
+window.addEventListener("load", runModel);
+</script>
+</body>
+</html>
